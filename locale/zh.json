@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Strata 空闲提醒",
+    "description": "每次查询完成后约 3 秒再查 Strata 状态，模型从忙碌转为空闲时弹出系统通知。先在 DSH profile 的 cordis.patch.yml 设置 API Base URL，再配置 STRATA_API_KEY。输入 /strata-idle 查看状态，输入 /strata-idle test 试发通知。通知显示在运行 DSH 的设备上。"
+  }
+}
