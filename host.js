@@ -4,11 +4,13 @@ import { notifyDesktop, IDLE_MESSAGE, TEST_MESSAGE } from './notify.js'
 
 export const name = 'strata-idle-notifier'
 export const inject = ['commands', 'credentials']
+const DEFAULT_KEY_REF = 'STRATA_API_KEY'
+
 export const Config = z.object({
   baseUrl: z.string().default('').description('Strata API Base URL ending in /v1. Leave blank to suspend polling.'),
+  apiKeyRef: z.string().pattern(/^[A-Za-z_][A-Za-z0-9_]*$/).default(DEFAULT_KEY_REF)
+    .description('DSH credential reference name for this Strata endpoint, such as STRATA_API_KEY.'),
 })
-
-const KEY_REF = 'STRATA_API_KEY'
 const USAGE = '用法：/strata-idle 查看状态，/strata-idle test 试发桌面通知。'
 
 function describe({ kind, code, inFlight }) {
@@ -16,11 +18,11 @@ function describe({ kind, code, inFlight }) {
     case 'unconfigured': return '请在当前 DSH profile 的 cordis.patch.yml 为插件设置 baseUrl。'
     case 'invalid-url': return 'Strata API Base URL 无效。请使用以 /v1 结尾的 HTTPS 或本机 HTTP 地址。'
     case 'checking': return '正在查询 Strata 状态。'
-    case 'missing-key': return '缺少 STRATA_API_KEY。请在 DSH 凭据存储或启动环境中设置。'
+    case 'missing-key': return '缺少 Strata API 凭据。请检查 DSH 凭据存储和插件的 apiKeyRef。'
     case 'loading': return '模型正在加载。'
     case 'busy': return `模型正在使用，当前有 ${inFlight} 个未完成请求。`
     case 'idle': return IDLE_MESSAGE
-    case 'auth': return `状态接口拒绝访问（HTTP ${code}），查询已暂停。更新 STRATA_API_KEY 后会自动恢复。若只改了网关策略，请重新启用插件。`
+    case 'auth': return `状态接口拒绝访问（HTTP ${code}），查询已暂停。更新该 Strata 凭据后会自动恢复。若只改了网关策略，请重新启用插件。`
     case 'redirect': return `状态接口返回重定向（HTTP ${code}）。请检查 API Base URL 和网关访问策略。`
     case 'http-error': return code === 404
       ? '状态接口返回 HTTP 404。请检查 baseUrl 是否指向提供 /v1/status 的 Strata API。'
@@ -43,7 +45,7 @@ export function apply(ctx, config) {
     let notificationFailed = false
     const monitor = startMonitor({
       url,
-      readKey: async () => (await ctx.credentials.resolve(KEY_REF))?.value,
+      readKey: async () => (await ctx.credentials.resolve(config.apiKeyRef))?.value,
       async onIdle(signal) {
         notificationFailed = !(await notifyDesktop(IDLE_MESSAGE, signal))
       },

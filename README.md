@@ -21,7 +21,7 @@
      STRATA_API_KEY: '<你的 Strata API Key>'
    ```
 
-   密钥只填写在凭据存储或启动环境中。
+   密钥只填写在凭据存储或启动环境中。若同一个 Strata 地址已在 DSH 配置为模型服务，可在步骤 2 的 `config` 加入 `apiKeyRef`，填写该服务已保存的凭据引用名。`apiKeyRef` 默认是 `STRATA_API_KEY`。
 4. 在对话输入栏底部，模型选择器左侧会显示 Strata 状态。忙碌时标签也会显示未完成请求数。输入 `/strata-idle` 可以查看详细状态，输入 `/strata-idle test` 可以试发通知。每台希望收到通知的设备都需要在本机运行 DSH 并启用插件。通过浏览器连到远程 DSH 时，通知出现在远程 DSH Host 的桌面。
 
 Windows 使用系统气泡通知，macOS 使用系统通知中心，Linux 使用 `notify-send`（Ubuntu 可安装 `libnotify-bin`）。设备需要有可用的桌面会话。系统勿扰模式可能隐藏通知，状态仍可通过命令查看。

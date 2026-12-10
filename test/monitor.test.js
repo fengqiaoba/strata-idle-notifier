@@ -176,6 +176,35 @@ test('registers an exact, read-only status route and unregisters on disposal', a
   assert.ok(released)
 })
 
+test('reads the configured credential reference and exposes the polled state', async () => {
+  const refs = []
+  let authorization, route, cleanup
+  await withServer((request, response) => {
+    authorization = request.headers.authorization
+    response.end('{"loaded":true,"activity":{"in_flight":0}}')
+  }, async (origin) => {
+    apply({
+      effect: (register) => { cleanup = register() },
+      credentials: { resolve: async (ref) => { refs.push(ref); return { value: testKey } } },
+      commands: { register: () => () => {} },
+      get: () => ({ fetch: { register(value) { route = value; return () => {} } } }),
+    }, Config({ baseUrl: `${origin}/v1`, apiKeyRef: 'SAVED_STRATA_KEY' }))
+    try {
+      const end = Date.now() + 2_000
+      let state = await (await route.fetch()).json()
+      while (state.kind === 'checking' && Date.now() < end) {
+        await delay(5)
+        state = await (await route.fetch()).json()
+      }
+      assert.equal(state.kind, 'idle')
+      assert.deepEqual(refs, ['SAVED_STRATA_KEY'])
+      assert.equal(authorization, `Bearer ${testKey}`)
+    } finally {
+      await cleanup()
+    }
+  })
+})
+
 test('builds local notification commands for each supported platform', () => {
   assert.deepEqual(notificationCommand(TEST_MESSAGE, 'linux'), ['notify-send', '--app-name=Strata', '--', 'Strata', TEST_MESSAGE])
   assert.equal(notificationCommand(TEST_MESSAGE, 'darwin')[0], '/usr/bin/osascript')

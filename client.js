@@ -12,7 +12,7 @@ window.__ModuleLoader__.load({
       unreachable: 'Unreachable', error: 'Unavailable', offline: 'Disconnected', forbidden: 'Access denied',
       'unconfigured-help': 'Set baseUrl in the DSH profile configuration.',
       'invalid-url-help': 'Set baseUrl to the Strata API address ending in /v1.',
-      'missing-key-help': 'Store STRATA_API_KEY in the DSH host credential store.',
+      'missing-key-help': 'Check apiKeyRef and the credential saved on the DSH host.',
       'auth-help': 'Check the API key and gateway permissions.',
       'not-found-help': 'Check that the Strata API offers /v1/status.',
       jobs: '{count} active requests',
@@ -91,10 +91,11 @@ window.__ModuleLoader__.load({
         count === undefined ? '' : ` ${count}`),
       h('style', null, `
         .strata-idle-status {
-          display:inline-flex; align-items:center; gap:5px; flex:0 1 auto; min-width:0;
-          padding:4px 8px; border:1px solid var(--dsw-alias-border-l2); border-radius:999px;
+          box-sizing:border-box; display:inline-flex; align-items:center; gap:5px; flex:0 1 auto; min-width:0;
+          padding:4px 8px; border:1px solid var(--dsw-alias-border-l1); border-radius:999px;
           background:var(--dsw-alias-bg-layer-1); color:var(--dsw-alias-label-primary);
-          font:inherit; font-size:11px; line-height:14px; white-space:nowrap; text-decoration:none;
+          font:inherit; font-size:12px; line-height:inherit; font-variant-numeric:tabular-nums;
+          white-space:nowrap; text-decoration:none;
         }
         .strata-idle-status-dot { flex:none; width:6px; height:6px; border-radius:50%; background:var(--strata-state); }
         .strata-idle-status-name { color:var(--dsw-alias-label-secondary); }
