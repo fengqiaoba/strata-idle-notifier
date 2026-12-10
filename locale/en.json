@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Strata idle notifications",
-    "description": "Polls the configured Strata status endpoint every 3 seconds after each check and sends a desktop notification when a busy model becomes idle. Set the API base URL in the DSH profile’s cordis.patch.yml and store STRATA_API_KEY on the host. Use /strata-idle to view status or /strata-idle test to try a notification. Desktop notifications appear on the machine running DSH."
+    "description": "Shows Strata status in the conversation composer and sends a desktop notification when a busy model becomes idle. Set the API base URL in the DSH profile’s cordis.patch.yml and store STRATA_API_KEY on the host. Use /strata-idle to view status or /strata-idle test to try a notification. Desktop notifications appear on the machine running DSH."
   }
 }

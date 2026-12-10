@@ -48,8 +48,22 @@ export function apply(ctx, config) {
         notificationFailed = !(await notifyDesktop(IDLE_MESSAGE, signal))
       },
     })
+    const snapshot = () => invalidUrl ? { kind: 'invalid-url' } : monitor.snapshot()
     let unregister
+    let unregisterStatus
     try {
+      const connection = ctx.get?.('connection')
+      unregisterStatus = connection?.fetch.register({
+        path: '/api/strata-idle-notifier/status',
+        methods: ['GET'],
+        requestBody: 'buffered',
+        async fetch() {
+          const { kind, inFlight, code, checkedAt } = snapshot()
+          return Response.json({ kind, inFlight, code, checkedAt }, {
+            headers: { 'Cache-Control': 'no-store' },
+          })
+        },
+      })
       unregister = ctx.commands.register({
         definitionId: '@local/strata-idle-notifier',
         name: 'strata-idle',
@@ -66,7 +80,7 @@ export function apply(ctx, config) {
               : { kind: 'error', text: '试发通知失败。请检查 DSH 主机的图形会话和系统通知设置。' }
           }
           if (action && action !== 'status') return { kind: 'error', text: USAGE }
-          const state = invalidUrl ? { kind: 'invalid-url' } : monitor.snapshot()
+          const state = snapshot()
           const checkedAt = state.checkedAt ? `\n上次查询（UTC）${state.checkedAt}` : ''
           const warning = notificationFailed ? '\n上次空闲通知调用失败。可运行 /strata-idle test 检查。' : ''
           return { kind: 'success', text: `Strata · ${describe(state)}${checkedAt}${warning}` }
@@ -74,12 +88,14 @@ export function apply(ctx, config) {
       })
     } catch (error) {
       monitor.dispose()
+      void unregisterStatus?.()
       throw error
     }
-    return () => {
+    return async () => {
       lifetime.abort()
       monitor.dispose()
       unregister()
+      await unregisterStatus?.()
     }
   })
 }

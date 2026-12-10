@@ -1,4 +1,4 @@
 - insert:
     - id: strata-idle-notifier
-      name: '@local/strata-idle-notifier'
+      name: './host.js'
       config: {}

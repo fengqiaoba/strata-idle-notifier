@@ -1,17 +1,23 @@
 {
   "name": "@local/strata-idle-notifier",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "Watch a Strata model and notify the DSH host desktop when it becomes idle.",
+  "description": "Show Strata model status in the DSH composer and notify the host desktop when it becomes idle.",
   "type": "module",
   "exports": {
-    ".": "./index.js",
+    ".": "./host.js",
+    "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "monitor.js", "notify.js", "cordis.patch.yml", "locale/*.json", "icon.svg"],
+  "files": ["host.js", "client.js", "monitor.js", "notify.js", "cordis.patch.yml", "locale/*.json", "icon.svg"],
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml" }
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-ui-conversation"]
+    }
   },
   "engines": { "dsh": ">=0.2.2-rc.5", "node": ">=22" },
   "scripts": { "test": "node --test" },

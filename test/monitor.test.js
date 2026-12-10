@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { setTimeout as delay } from 'node:timers/promises'
 import test from 'node:test'
-import { Config, apply } from '../index.js'
+import { Config, apply } from '../host.js'
 import { parseStatus, readStatus, startMonitor, statusUrl } from '../monitor.js'
 import { notificationCommand, TEST_MESSAGE } from '../notify.js'
 
@@ -154,6 +154,26 @@ test('registers the human command without polling before configuration and clean
   assert.equal((await definition.handler({ rawInput: 'unknown' })).kind, 'error')
   cleanup()
   assert.ok(unregistered)
+})
+
+test('registers an exact, read-only status route and unregisters on disposal', async () => {
+  let route, cleanup, released = false
+  apply({
+    effect: (register) => { cleanup = register() },
+    credentials: { resolve: () => assert.fail('unconfigured plugin read credentials') },
+    commands: { register: () => () => {} },
+    get: (name) => name === 'connection' ? { fetch: { register(value) {
+      route = value
+      return async () => { released = true }
+    } } } : undefined,
+  }, Config({}))
+  assert.equal(route.path, '/api/strata-idle-notifier/status')
+  assert.deepEqual(route.methods, ['GET'])
+  const response = await route.fetch()
+  assert.deepEqual(await response.json(), { kind: 'unconfigured' })
+  assert.equal(response.headers.get('cache-control'), 'no-store')
+  await cleanup()
+  assert.ok(released)
 })
 
 test('builds local notification commands for each supported platform', () => {
